@@ -57,7 +57,7 @@ if (userSum == 21) {console.log("You win!"); process.exit();}
 let dealerFirstCard = drawCard();
 const dealerCards = [dealerFirstCard];
 console.log("Dealer's first card: " + dealerFirstCard);
-let dealerSum = dealerFirstCard;
+let dealerSum = calculateSum(dealerCards);
 
 // let user choose to draw cards while user sum is less than 21
 while (userSum != 21) {
@@ -81,9 +81,7 @@ while (userSum != 21) {
     if (userSum == 21) {
         console.log("Your cards: " + userCards.toString());
         console.log("Your sum: " + userSum);
-        console.log("You win!");
-        process.exit();
-    }``
+    }
 }
 
 // dealer flips own cards
@@ -92,7 +90,7 @@ while (dealerSum < 17) {
     let newDealerCard = drawCard();
     console.log("Dealer drew a card: " + newDealerCard);
     dealerCards.push(newDealerCard);
-    console.log("Your cards: " + dealerCards.toString());
+    console.log("Dealer's cards: " + dealerCards.toString());
     dealerSum = calculateSum(dealerCards);
     console.log("Dealer's sum: " + dealerSum + "\n");
     
@@ -105,9 +103,11 @@ while (dealerSum < 17) {
 console.log("Your sum: " + userSum);
 if (dealerSum > userSum) {
     console.log("You lose.");
+} else if (dealerSum == userSum) {
+    console.log("Both hands have equal value; push (tie).");
 } else {
     console.log("You win!");
-}
+} 
 
 rl.close();
 process.exit();
