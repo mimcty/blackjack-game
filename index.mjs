@@ -1,58 +1,84 @@
 import * as readline from 'node:readline/promises';
 import { stdin as input, stdout as output } from 'node:process';
 
+function drawCard(){
+    let num = Math.floor(Math.random() * (13 - 1 + 1)) + 1;
+    if (num > 10) {
+        num = 10;
+    }
+    return num;
+}
 
-function calculateSum(sum, newCard) {
-    if (sum == 1) {
-        [sum, newCard] = [newCard, sum];
+
+
+// takes array of cards, calculates sum. if ace can be used as 11, sum is calculated with 11, if will
+// surpass 21, ace is used as 1.
+function calculateSum(cards) {
+    let sum = 0;
+    let aceCount = 0;
+    for (const card of cards) {
+        if (card === 1) {
+            aceCount++;
+        }
+        sum += card;
     }
-    if (newCard == 1 && sum + 11 < 21) {
-        newCard = 11;
+    if (aceCount > 0 && sum + 10 <= 21) {
+        sum += 10;
     }
-    sum += newCard;
     return sum;
 }
 
-let firstCard = Math.floor(Math.random() * (10 - 1 + 1)) + 1;
-let secondCard = Math.floor(Math.random() * (10 - 1 + 1)) + 1;
-const cards = [firstCard, secondCard];
-let userSum = calculateSum(firstCard, secondCard);
+const rl = readline.createInterface({ input, output }); 
+
+// initialize user's first 2 cards and print
+let firstCard = drawCard();
+let secondCard = drawCard();
+const userCards = [firstCard, secondCard];
+let userSum = calculateSum(userCards);
 console.log("Your cards: " + firstCard + ", " + secondCard);
+console.log("Your sum: " + userSum);
+if (userSum == 21) {console.log("You win!"); process.exit();}
 
-let dealerFirstCard = Math.floor(Math.random() * (10 - 1 + 1)) + 1;
+// initialize dealer's first card and print
+let dealerFirstCard = drawCard();
+const dealerCards = [dealerFirstCard];
 console.log("Dealer's first card: " + dealerFirstCard);
+let dealerSum = dealerFirstCard;
 
+// let user choose to draw cards while user sum is less than 21
 while (userSum != 21) {
-    if (userSum > 21) {console.log("You lose.")}
+    if (userSum > 21) {console.log("You lose."); process.exit()}
 
-    const rl = readline.createInterface({ input, output });
-    const answer = await rl.question("Do you want to draw a card? Type 'Y' for yes and 'N' to stop here.");
-    if (answer == "Y") {
-        let newCard = Math.floor(Math.random() * (10 - 1 + 1)) + 1;
+    const answer = await rl.question("Do you want to draw a card? (Y/N) ");
+    if (answer.trim().toUpperCase() == "Y") {
+        let newCard = drawCard();
         console.log("Drew a card: " + newCard);
-        userSum = calculateSum(userSum, newCard);
+        userCards.push(newCard);
+        userSum = calculateSum(userCards);
         console.log("Your sum: " + userSum);
-        cards.push(newCard);
-    } else if (answer == "N") {
-        console.log("These are your cards: " + cards.toString());
+    } else if (answer.trim().toUpperCase() == "N") {
+        console.log("OK, these are your cards: " + userCards.toString());
         break;
+    } else {
+        console.log("Invalid input, try again.");
+        continue;
     }
     
     if (userSum == 21) {
-        console.log("These are your cards: " + cards.toString());
+        console.log("These are your cards: " + userCards.toString());
         console.log("Your sum: " + userSum);
         console.log("You win!");
         process.exit();
     }``
 }
 
-// dealer flips cards
-let dealerSum = dealerFirstCard;
-console.log("Dealer's turn:");
+// dealer flips own cards
+console.log("\nDealer's turn!");
 while (dealerSum < 17) {
-    let newDealerCard = Math.floor(Math.random() * (10 - 1 + 1)) + 1;
+    let newDealerCard = drawCard();
     console.log("Dealer drew a card: " + newDealerCard);
-    dealerSum = calculateSum(dealerSum, newDealerCard);
+    dealerCards.push(newDealerCard);
+    dealerSum = calculateSum(dealerCards);
     console.log("Dealer's sum: " + dealerSum);
 }
 
@@ -63,4 +89,5 @@ if (dealerSum > userSum) {
     console.log("You win!");
 }
 
+rl.close();
 process.exit();
